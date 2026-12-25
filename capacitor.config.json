@@ -1,0 +1,8 @@
+{
+  "appId": "com.jidnesh.attendflow",
+  "appName": "AttendFlow",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
