@@ -1,0 +1,38 @@
+{
+  "institution": "Government Polytechnic, Ratnagiri",
+  "program": "EE2K - Diploma Engg. First Year (Sem-II)",
+  "academicYear": "2026-27",
+  "effectiveFrom": "2026-12-15",
+  "weeklyOffDays": [
+    "Saturday",
+    "Sunday"
+  ],
+  "defaultTargetPercent": 75,
+  "entries": [
+    { "day": "Monday", "start": "09:00", "end": "11:00", "code": "AMS-TU", "type": "Tutorial", "room": "PPC (11)", "batch": "B", "weight": 1 },
+    { "day": "Monday", "start": "09:00", "end": "11:00", "code": "BME", "type": "Lecture", "room": "SVN (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Monday", "start": "11:15", "end": "12:15", "code": "AMS", "type": "Lecture", "room": "PPC (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Monday", "start": "12:15", "end": "13:15", "code": "FEE", "type": "Lecture", "room": "JMS (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Monday", "start": "14:00", "end": "16:00", "code": "EOE-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Monday", "start": "16:15", "end": "18:15", "code": "FEE-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Tuesday", "start": "09:00", "end": "11:00", "code": "PHY-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Tuesday", "start": "11:15", "end": "12:15", "code": "EOE", "type": "Lecture", "room": "SVP (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Tuesday", "start": "12:15", "end": "13:15", "code": "BME", "type": "Lecture", "room": "SVN (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Tuesday", "start": "14:00", "end": "16:00", "code": "BME-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Tuesday", "start": "16:15", "end": "18:15", "code": "FEE", "type": "Lecture", "room": "JMS (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Wednesday", "start": "09:00", "end": "11:00", "code": "AMS-TU", "type": "Tutorial", "room": "PPC (11)", "batch": "A", "weight": 1 },
+    { "day": "Wednesday", "start": "11:15", "end": "12:15", "code": "AMS", "type": "Lecture", "room": "PPC (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Wednesday", "start": "12:15", "end": "13:15", "code": "PHY", "type": "Lecture", "room": "TPP (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Wednesday", "start": "14:00", "end": "16:00", "code": "PCO-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Thursday", "start": "09:00", "end": "11:00", "code": "FEE", "type": "Lecture", "room": "JMS (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Thursday", "start": "11:15", "end": "12:15", "code": "PHY", "type": "Lecture", "room": "TPP (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Thursday", "start": "12:15", "end": "13:15", "code": "EOE", "type": "Lecture", "room": "SVP (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Thursday", "start": "14:00", "end": "16:00", "code": "FEE-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Thursday", "start": "16:15", "end": "18:15", "code": "CHE-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Friday", "start": "09:00", "end": "11:00", "code": "EOE", "type": "Lecture", "room": "SVP (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Friday", "start": "11:15", "end": "12:15", "code": "EOE", "type": "Lecture", "room": "SVP (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Friday", "start": "12:15", "end": "13:15", "code": "AMS", "type": "Lecture", "room": "PPC (11)", "batch": "ALL", "weight": 1 },
+    { "day": "Friday", "start": "14:00", "end": "16:00", "code": "EOE-PR", "type": "Practical", "room": "Lab", "batch": "A", "weight": 2 },
+    { "day": "Friday", "start": "16:15", "end": "18:15", "code": "FEE", "type": "Lecture", "room": "JMS (11)", "batch": "ALL", "weight": 1 }
+  ]
+}
