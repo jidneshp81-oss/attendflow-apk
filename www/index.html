@@ -3,81 +3,152 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-  <title>AttendFlow</title>
+  <title>AttendFlow Glass</title>
   <style>
     :root{
-      --bg:#060608; --card:#111318; --card2:#161922; --line:#232733;
-      --text:#f3f5f8; --muted:#9aa3b2; --accent:#5b6cff; --ok:#16c784;
-      --warn:#f5a623; --bad:#ef4444; --pill:#1d2230;
+      --bg:#05070e;
+      --glass:rgba(18, 24, 42, 0.58);
+      --glass-hi:rgba(30, 40, 68, 0.72);
+      --line:rgba(255,255,255,0.12);
+      --line-glow:rgba(110, 145, 255, 0.35);
+      --text:#f5f7ff;
+      --muted:#9aa6c4;
+      --indigo:#6c7cff;
+      --cyan:#38e8ff;
+      --ok:#19e09b;
+      --warn:#ffb547;
+      --bad:#ff5c77;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-    body{
-      margin:0;background:var(--bg);color:var(--text);
-      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-      padding:14px 14px 92px;
+    html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:hidden}
+    body{padding:16px 14px 104px;position:relative}
+
+    /* Ambient futuristic glass glow */
+    .aura{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+    .orb{position:absolute;border-radius:999px;filter:blur(72px);opacity:.48;animation:drift 14s ease-in-out infinite alternate}
+    .orb.a{width:320px;height:320px;background:#4f5dff;top:-90px;left:-80px}
+    .orb.b{width:280px;height:280px;background:#00d4ff;top:24%;right:-110px;animation-delay:-5s}
+    .orb.c{width:300px;height:300px;background:#8b5cf6;bottom:-110px;left:18%;animation-delay:-9s}
+    @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(18px,22px) scale(1.08)}}
+
+    .glass{
+      background:linear-gradient(155deg,var(--glass-hi),var(--glass));
+      backdrop-filter:blur(20px) saturate(150%);
+      -webkit-backdrop-filter:blur(20px) saturate(150%);
+      border:1px solid var(--line);
+      box-shadow:0 14px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14);
+      border-radius:22px;
     }
-    .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-    .title-wrap{display:flex;align-items:center;gap:10px}
-    .logo{width:38px;height:38px;border-radius:12px;background:#24295c;display:grid;place-items:center;font-weight:700}
-    .h1{font-size:18px;font-weight:700;line-height:1.1}
+
+    .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .brand{display:flex;align-items:center;gap:11px}
+    .logo{
+      width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:15px;
+      background:linear-gradient(135deg,#6c7cff,#22d3ee);color:#060913;box-shadow:0 0 24px rgba(86,196,255,.45)
+    }
+    .title{font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+    .chip{font-size:11px;padding:3px 9px;border-radius:999px;background:rgba(108,124,255,.18);border:1px solid rgba(108,124,255,.4);color:#c7d0ff;font-weight:600}
     .sub{font-size:12px;color:var(--muted)}
-    .badge{background:var(--pill);border:1px solid var(--line);padding:4px 9px;border-radius:999px;font-size:11px;color:#b8c2ff}
-    select,button{font:inherit;color:var(--text)}
-    select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
-    .hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
-    .kicker{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-    .big{font-size:34px;font-weight:800;color:var(--ok);line-height:1.05;margin:4px 0}
+
+    select,button,input{font:inherit;color:var(--text)}
+    select,.btn{
+      background:rgba(14,19,34,.75);border:1px solid var(--line);border-radius:14px;
+      padding:9px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:transform .14s ease,border-color .2s ease,background .2s ease
+    }
+    .btn:active,.act:active{transform:scale(.96)}
+    .btn.primary{background:linear-gradient(135deg,rgba(108,124,255,.45),rgba(56,232,255,.28));border-color:var(--line-glow)}
+
+    .hero{padding:18px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;position:relative;overflow:hidden}
+    .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);pointer-events:none}
+    .kicker{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+    .hero-pct{font-size:38px;font-weight:900;line-height:1.05;margin:4px 0;background:linear-gradient(90deg,#fff,#7cf5c7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hero-pct.warn{background:linear-gradient(90deg,#ffd27d,#ff8c5a);-webkit-background-clip:text}
+    .hero-pct.bad{background:linear-gradient(90deg,#ff8ca1,#ff4d6d);-webkit-background-clip:text}
+
     .ring{
-      width:68px;height:68px;border-radius:50%;
-      background:conic-gradient(var(--ok) var(--p,75%), #222736 0);
-      display:grid;place-items:center;flex:0 0 auto;
+      width:76px;height:76px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+      background:conic-gradient(var(--ok) var(--deg,270deg),rgba(255,255,255,.09) 0);
+      box-shadow:0 0 28px rgba(25,224,155,.22)
     }
     .ring::after{
-      content:attr(data-label);width:52px;height:52px;border-radius:50%;
-      background:var(--card);display:grid;place-items:center;font-size:12px;font-weight:700;
+      content:attr(data-label);width:58px;height:58px;border-radius:50%;background:rgba(10,14,26,.92);
+      display:grid;place-items:center;font-size:12px;font-weight:800;color:#e6ecff
     }
-    .row-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
-    .btn-ghost{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600}
-    .cls{border-left:4px solid var(--accent);padding-left:12px}
-    .cls.warn{border-left-color:var(--warn)}
-    .cls.ok{border-left-color:#22c55e}
-    .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
-    .pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--pill)}
-    .pill.warn{color:var(--warn);background:#33240c}
-    .pill.ok{color:var(--ok);background:#0d2c20}
-    .cls-title{font-size:17px;font-weight:700}
-    .pct{text-align:right;font-size:15px;font-weight:700;color:var(--ok)}
-    .pct small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+
+    .sec-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 9px}
+    .class-card{padding:15px;margin-bottom:11px;position:relative;border-left:4px solid var(--indigo)}
+    .class-card.live{border-left-color:var(--ok);box-shadow:0 12px 34px rgba(25,224,155,.12),inset 0 1px 0 rgba(255,255,255,.18)}
+    .class-card.soon{border-left-color:var(--warn)}
+    .meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .pill{padding:3px 9px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+    .pill.live{background:rgba(25,224,155,.18);color:var(--ok);border:1px solid rgba(25,224,155,.4)}
+    .pill.soon{background:rgba(255,181,71,.16);color:var(--warn);border:1px solid rgba(255,181,71,.35)}
+    .cls-name{font-size:18px;font-weight:800}
+    .row-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .stat-mini{text-align:right;font-size:14px;font-weight:800;color:var(--cyan)}
+    .stat-mini small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+
     .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-    .act{border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-weight:600;font-size:13px;background:#141918}
-    .act.p{color:#4ade80;border-color:#1b4332;background:#0e241b}
-    .act.a{color:#f87171;border-color:#4c1d24;background:#261216}
-    .act.o{color:#fbbf24;border-color:#4a3512;background:#251c0d}
-    .act.active{outline:2px solid var(--text)}
-    .subj-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-    .subj-item:last-child{border:0}
-    .nav{
-      position:fixed;left:12px;right:12px;bottom:12px;
-      background:#12151f;border:1px solid var(--line);border-radius:20px;
-      display:grid;grid-template-columns:repeat(4,1fr);padding:6px;
+    .act{border-radius:14px;padding:10px 6px;font-size:12px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.04)}
+    .act.p.on{background:rgba(25,224,155,.22);border-color:var(--ok);color:var(--ok)}
+    .act.a.on{background:rgba(255,92,119,.22);border-color:var(--bad);color:var(--bad)}
+    .act.o.on{background:rgba(255,181,71,.22);border-color:var(--warn);color:var(--warn)}
+
+    .card{padding:15px;margin-bottom:12px}
+    .subj-row{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+    .subj-row:last-child{border:0}
+    .bar{height:7px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:7px}
+    .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cyan),var(--ok))}
+
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+    .cal-cell{
+      aspect-ratio:1;border-radius:12px;border:1px solid rgba(255,255,255,.08);
+      background:rgba(255,255,255,.03);display:flex;flex-direction:column;align-items:center;justify-content:center;
+      font-size:12px;font-weight:700;cursor:pointer
     }
-    .nav button{background:none;border:0;border-radius:14px;padding:8px 4px;color:var(--muted);font-size:11px;font-weight:600}
-    .nav button.active{background:#232942;color:#fff}
+    .cal-cell.has{border-color:rgba(56,232,255,.45);background:rgba(56,232,255,.12)}
+    .cal-cell.sel{outline:2px solid var(--cyan);background:rgba(108,124,255,.28)}
+    .cal-cell span{font-size:9px;color:var(--muted)}
+
+    .dropzone{
+      border:1.5px dashed rgba(110,145,255,.55);border-radius:18px;padding:18px;text-align:center;
+      background:rgba(108,124,255,.08);cursor:pointer;margin-bottom:12px
+    }
+    textarea{
+      width:100%;min-height:110px;border-radius:14px;border:1px solid var(--line);
+      background:rgba(8,12,22,.78);color:var(--text);padding:11px;font-family:ui-monospace,monospace;font-size:12px
+    }
+
+    /* Floating Glass Dock */
+    .dock{
+      position:fixed;left:12px;right:12px;bottom:12px;z-index:20;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px;
+      border-radius:24px;background:rgba(12,17,32,.78);backdrop-filter:blur(24px) saturate(160%);
+      border:1px solid rgba(255,255,255,.15);box-shadow:0 18px 40px rgba(0,0,0,.6)
+    }
+    .dock button{
+      border:0;background:transparent;border-radius:18px;padding:9px 4px;
+      display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--muted)
+    }
+    .dock button.active{color:#fff;background:linear-gradient(135deg,rgba(108,124,255,.35),rgba(56,232,255,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
     .hidden{display:none}
-    dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92vw,380px);padding:16px}
-    dialog::backdrop{background:#0009}
-    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:13px}
-    .field input,.field select{width:100%}
+    dialog{background:rgba(14,19,34,.94);backdrop-filter:blur(24px);color:var(--text);border:1px solid var(--line);border-radius:22px;width:min(92vw,390px);padding:18px}
+    dialog::backdrop{background:rgba(0,0,0,.65)}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:12px}
+    .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:50;padding:9px 15px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(20,28,50,.92);border:1px solid var(--cyan);opacity:0;pointer-events:none;transition:opacity .25s}
+    .toast.show{opacity:1}
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="title-wrap">
+  <div class="aura"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+  <div class="toast" id="toast">Saved</div>
+
+  <header class="topbar">
+    <div class="brand">
       <div class="logo">AF</div>
       <div>
-        <div class="h1">Today <span class="badge" id="semBadge">EE2K</span></div>
-        <div class="sub" id="dateSub">Loading...</div>
+        <div class="title">AttendFlow <span class="chip" id="semChip">EE2K</span></div>
+        <div class="sub" id="clockSub">Loading...</div>
       </div>
     </div>
     <select id="batchSel" aria-label="Batch">
@@ -86,251 +157,237 @@
       <option value="C">Batch C</option>
       <option value="ALL">All</option>
     </select>
-  </div>
+  </header>
 
-  <section id="tab-today">
-    <div class="card hero">
+  <!-- 1. HOME / TODAY -->
+  <main id="tab-home">
+    <section class="glass hero">
       <div>
         <div class="kicker">Overall Attendance</div>
-        <div class="big" id="overallPct">0%</div>
-        <div class="sub" id="overallMeta">0/0 classes • Target 75%</div>
+        <div class="hero-pct" id="heroPct">—</div>
+        <div class="sub" id="heroSub">0/0 weighted • Target 75%</div>
+        <div class="sub" id="heroAdvice" style="margin-top:4px;color:#c7d0ff"></div>
       </div>
-      <div class="ring" id="overallRing" data-label="75%"></div>
-    </div>
+      <div class="ring" id="heroRing" data-label="75%"></div>
+    </section>
 
-    <div class="row-hdr">
-      <div class="kicker" id="remHdr">Remaining Today (0)</div>
-      <button class="btn-ghost" id="btnExtra">+ Extra Class</button>
+    <div class="sec-hdr">
+      <span class="kicker" id="remLabel">Remaining Today (0)</span>
+      <button class="btn primary" id="openExtra">+ Extra Class</button>
     </div>
-    <div id="todayList"></div>
+    <div id="todayCards"></div>
 
-    <div class="card" id="pastCard">
-      <div class="sub" id="pastHdr">Completed / Past Today (0)</div>
+    <section class="glass card">
+      <div class="sub" id="pastLabel" style="font-weight:700;margin-bottom:6px">Completed / Past Today (0)</div>
       <div id="pastList"></div>
-    </div>
-  </section>
+    </section>
+  </main>
 
+  <!-- 2. SUBJECTS -->
   <section id="tab-subjects" class="hidden">
-    <div class="card" id="subjectsList"></div>
-  </section>
-
-  <section id="tab-calendar" class="hidden">
-    <div class="card">
-      <div class="h1" style="margin-bottom:6px">Weekly Schedule</div>
-      <div class="sub" style="margin-bottom:12px">Tap a day to preview classes for your selected batch.</div>
-      <div id="dayButtons" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
-      <div id="calList"></div>
+    <div class="glass card">
+      <div class="title" style="margin-bottom:4px">Subjects Analytics</div>
+      <div class="sub" style="margin-bottom:10px">Weighted by lecture (×1) & practical (×2)</div>
+      <div id="subjectRows"></div>
     </div>
   </section>
 
-  <section id="tab-more" class="hidden">
-    <div class="card">
-      <div class="h1" style="margin-bottom:8px">Data & Backup</div>
-      <div class="sub" style="margin-bottom:12px">Stored 100% offline on this device.</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn-ghost" id="btnExport">Export JSON</button>
-        <button class="btn-ghost" id="btnReset" style="color:#f87171">Reset Logs</button>
+  <!-- 3. CALENDAR -->
+  <section id="tab-calendar" class="hidden">
+    <div class="glass card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div class="title" id="calMonthTitle">December 2026</div>
+          <div class="sub">Tap any date to inspect or log attendance</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button class="btn" id="prevMonth">‹</button>
+          <button class="btn" id="nextMonth">›</button>
+        </div>
       </div>
-      <pre id="exportBox" class="sub" style="white-space:pre-wrap;margin-top:12px;max-height:220px;overflow:auto"></pre>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="glass card" id="calDayDetail"></div>
+  </section>
+
+  <!-- 4. IMPORT / DATA -->
+  <section id="tab-import" class="hidden">
+    <div class="glass card">
+      <div class="title" style="margin-bottom:6px">Import Timetable or Backup</div>
+      <label class="dropzone" for="fileInput">
+        <div style="font-weight:800;font-size:14px">Tap to Import JSON File</div>
+        <div class="sub">Supports EE2K timetable JSON or full AttendFlow backup</div>
+        <input id="fileInput" type="file" accept=".json,application/json" hidden />
+      </label>
+      <div class="field">
+        <label>Or paste JSON & apply</label>
+        <textarea id="jsonBox" placeholder='{"entries":[...]}'></textarea>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="applyJson">Apply JSON</button>
+        <button class="btn" id="exportJson">Export Backup</button>
+        <button class="btn" id="resetLogs" style="color:var(--bad)">Reset Logs</button>
+      </div>
+    </div>
+    <div class="glass card">
+      <div class="field" style="margin:0">
+        <label>Target Attendance: <b id="targetVal">75%</b></label>
+        <input type="range" id="targetRange" min="50" max="95" value="75" />
+      </div>
     </div>
   </section>
 
   <dialog id="extraDlg">
     <form method="dialog" id="extraForm">
-      <div class="h1" style="margin-bottom:10px">Add Extra Class</div>
-      <div class="field"><label>Subject Code</label><input id="exCode" required placeholder="e.g. FEE" /></div>
-      <div class="field"><label>Type</label>
-        <select id="exType"><option>Lecture</option><option>Practical</option><option>Tutorial</option></select>
-      </div>
-      <div class="field"><label>Weight</label>
-        <select id="exWeight"><option value="1">1</option><option value="2">2</option></select>
-      </div>
+      <div class="title" style="margin-bottom:12px">Add Extra Class</div>
+      <div class="field"><label>Subject Code</label><input class="btn" style="text-align:left" id="exCode" required placeholder="e.g. FEE" /></div>
+      <div class="field"><label>Type</label><select id="exType"><option>Lecture</option><option>Practical</option><option>Tutorial</option></select></div>
+      <div class="field"><label>Weight</label><select id="exWeight"><option value="1">×1</option><option value="2">×2</option></select></div>
       <div style="display:flex;gap:8px;justify-content:flex-end">
-        <button type="button" class="btn-ghost" onclick="extraDlg.close()">Cancel</button>
-        <button type="submit" class="btn-ghost" style="background:#374299;border-color:#5b6cff">Add</button>
+        <button type="button" class="btn" onclick="extraDlg.close()">Cancel</button>
+        <button type="submit" class="btn primary">Add</button>
       </div>
     </form>
   </dialog>
 
-  <nav class="nav">
-    <button class="active" data-tab="today">Today</button>
-    <button data-tab="subjects">Subjects</button>
-    <button data-tab="calendar">Calendar</button>
-    <button data-tab="more">More</button>
+  <nav class="dock">
+    <button class="active" data-tab="home"><span>⌂</span>Home</button>
+    <button data-tab="subjects"><span>◈</span>Subjects</button>
+    <button data-tab="calendar"><span>◫</span>Calendar</button>
+    <button data-tab="import"><span>⤓</span>Import</button>
   </nav>
 
   <script>
-    const STORAGE_KEY = 'attendflow_v2_logs';
+    const KEY = 'attendflow_glass_v1';
     const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
     let timetable = { defaultTargetPercent: 75, entries: [] };
-    let state = { batch: 'A', logs: {}, extras: [] };
-    let selectedCalDay = DAYS[new Date().getDay()];
-    if (selectedCalDay === 'Saturday' || selectedCalDay === 'Sunday') selectedCalDay = 'Monday';
+    let db = { batch: 'A', target: 75, logs: {}, extras: [] };
+    let viewDate = new Date();
+    let pickedISO = iso(new Date());
 
-    const todayKey = () => new Date().toISOString().slice(0,10);
+    function iso(d){ return d.toISOString().slice(0,10); }
+    function toast(msg){ toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>toastEl.classList.remove('show'), 1600); }
+    const toastEl = document.getElementById('toast');
 
-    function loadState(){
-      try { state = Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch {}
-      batchSel.value = state.batch || 'A';
+    function load(){
+      try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch {}
+      batchSel.value = db.batch || 'A';
+      targetRange.value = db.target || 75;
+      targetVal.textContent = `${targetRange.value}%`;
     }
-    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
 
     async function init(){
-      loadState();
+      load();
       const now = new Date();
-      dateSub.textContent = `${DAYS[now.getDay()]}, ${now.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} • ${now.toTimeString().slice(0,5)}`;
+      clockSub.textContent = `${DAYS[now.getDay()]}, ${now.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} • ${now.toTimeString().slice(0,5)}`;
       try {
-        const res = await fetch('./ee2k_timetable.json');
-        timetable = await res.json();
-        semBadge.textContent = 'EE2K Sem-II';
+        const r = await fetch('./ee2k_timetable.json');
+        if (r.ok) { timetable = await r.json(); semChip.textContent = 'EE2K Sem-II'; }
       } catch {}
-      render();
+      if (!db.target && timetable.defaultTargetPercent) db.target = timetable.defaultTargetPercent;
+      renderAll();
     }
 
-    function entriesForDay(day){
-      const b = state.batch;
-      return (timetable.entries || []).filter(e => e.day === day && (b === 'ALL' || e.batch === 'ALL' || e.batch === b));
+    function dayEntries(dayName){
+      const b = db.batch;
+      return (timetable.entries || []).filter(e => e.day === dayName && (b === 'ALL' || e.batch === 'ALL' || e.batch === b));
     }
 
-    function setStatus(id, weight, status){
-      const k = todayKey();
-      state.logs[k] = state.logs[k] || {};
-      if (state.logs[k][id]?.status === status) delete state.logs[k][id];
-      else state.logs[k][id] = { status, weight: Number(weight) || 1 };
-      saveState();
-      render();
+    function setLog(dateISO, id, weight, status){
+      db.logs[dateISO] = db.logs[dateISO] || {};
+      if (db.logs[dateISO][id]?.status === status) delete db.logs[dateISO][id];
+      else db.logs[dateISO][id] = { status, weight: Number(weight) || 1 };
+      save(); renderAll(); toast(`Marked ${status}`);
     }
 
-    function computeStats(){
-      let present = 0, total = 0;
-      const bySubj = {};
-      for (const dayLogs of Object.values(state.logs || {})){
-        for (const [key, rec] of Object.entries(dayLogs || {})){
+    function stats(){
+      let p = 0, t = 0;
+      const sub = {};
+      for (const dayMap of Object.values(db.logs || {})){
+        for (const [k, rec] of Object.entries(dayMap || {})){
           if (!rec || rec.status === 'off') continue;
-          const code = key.split('|')[0];
+          const code = k.split('|')[0];
           const w = Number(rec.weight) || 1;
-          bySubj[code] = bySubj[code] || { p:0, t:0 };
-          bySubj[code].t += w;
-          total += w;
-          if (rec.status === 'present'){ present += w; bySubj[code].p += w; }
+          sub[code] = sub[code] || { p:0, t:0 };
+          sub[code].t += w; t += w;
+          if (rec.status === 'present'){ p += w; sub[code].p += w; }
         }
       }
-      return { present, total, bySubj };
+      return { p, t, sub };
     }
 
-    function render(){
-      const target = timetable.defaultTargetPercent || 75;
-      const { present, total, bySubj } = computeStats();
-      const pct = total ? (present / total) * 100 : 100;
-      overallPct.textContent = total ? `${pct.toFixed(1)}%` : '—';
-      overallMeta.textContent = `${present}/${total} weighted classes • Target ${target}%`;
-      const deg = Math.round((Math.min(100, pct) / 100) * 360);
-      overallRing.style.setProperty('--p', `${deg}deg`);
-      overallRing.dataset.label = `${target}%`;
+    function renderAll(){
+      const target = Number(db.target || 75);
+      const { p, t, sub } = stats();
+      const pct = t ? (p / t) * 100 : null;
 
-      const now = new Date();
-      const dayName = DAYS[now.getDay()];
-      const nowMins = now.getHours() * 60 + now.getMinutes();
-      const toMins = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
+      heroPct.textContent = pct === null ? '—' : `${pct.toFixed(1)}%`;
+      heroPct.className = 'hero-pct' + (pct === null ? '' : pct >= target ? '' : pct >= target - 5 ? ' warn' : ' bad');
+      heroSub.textContent = `${p}/${t} weighted classes • Target ${target}%`;
+      const deg = Math.round(((pct ?? target) / 100) * 360);
+      heroRing.style.setProperty('--deg', `${deg}deg`);
+      heroRing.dataset.label = `${target}%`;
 
-      const baseEntries = entriesForDay(dayName).map((e,i) => ({
-        id: `${e.code}|${e.start}|${i}`,
-        code: e.code, type: e.type, room: e.room, start: e.start, end: e.end, weight: e.weight || 1
-      }));
-      const extraEntries = (state.extras || []).filter(x => x.date === todayKey());
-      const allToday = [...baseEntries, ...extraEntries];
-
-      const k = todayKey();
-      const dayLogs = state.logs[k] || {};
-      const remaining = [], past = [];
-      for (const item of allToday){
-        const endMins = item.end ? toMins(item.end) : 2400;
-        const logged = !!dayLogs[item.id];
-        if (!logged && endMins >= nowMins) remaining.push(item);
-        else past.push(item);
+      if (pct === null) heroAdvice.textContent = 'Tap Present / Absent on a class to start tracking.';
+      else if (pct >= target) {
+        const canSkip = Math.max(0, Math.floor((p / (target / 100)) - t));
+        heroAdvice.textContent = `Safe to skip ~${canSkip} weighted class${canSkip===1?'':'es'}`;
+      } else {
+        const need = Math.max(0, Math.ceil(((target / 100) * t - p) / (1 - target / 100)));
+        heroAdvice.textContent = `Attend ~${need} more weighted class${need===1?'':'es'} to hit ${target}%`;
       }
 
-      remHdr.textContent = `Remaining Today (${remaining.length})`;
-      pastHdr.textContent = `Completed / Past Today (${past.length})`;
+      const now = new Date();
+      const tISO = iso(now);
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const toMins = s => { const [h,m] = s.split(':').map(Number); return h*60+m; };
 
-      todayList.innerHTML = remaining.length ? remaining.map(item => {
-        const s = bySubj[item.code];
+      const base = dayEntries(DAYS[now.getDay()]).map((e,i)=>({ id:`${e.code}|${e.start}|${i}`, ...e, weight:e.weight||1 }));
+      const extras = (db.extras || []).filter(x => x.date === tISO);
+      const items = [...base, ...extras];
+      const dayLogs = db.logs[tISO] || {};
+
+      const rem = [], past = [];
+      for (const it of items){
+        const endM = it.end ? toMins(it.end) : 2400;
+        if (!dayLogs[it.id] && endM >= nowMins) rem.push(it);
+        else past.push(it);
+      }
+
+      remLabel.textContent = `Remaining Today (${rem.length})`;
+      pastLabel.textContent = `Completed / Past Today (${past.length})`;
+
+      todayCards.innerHTML = rem.length ? rem.map(it => {
+        const live = it.start && it.end && nowMins >= toMins(it.start) && nowMins <= toMins(it.end);
+        const s = sub[it.code];
         const sp = s && s.t ? `${Math.round((s.p/s.t)*100)}%` : 'New';
-        const isLive = item.start && item.end && nowMins >= toMins(item.start) && nowMins <= toMins(item.end);
-        const cur = dayLogs[item.id]?.status || '';
+        const cur = dayLogs[it.id]?.status || '';
         return `
-          <div class="card cls ${isLive ? 'ok' : 'warn'}">
-            <div class="hero" style="align-items:flex-start">
+          <article class="glass class-card ${live ? 'live' : 'soon'}">
+            <div class="row-top">
               <div>
                 <div class="meta">
-                  <span class="pill ${isLive ? 'ok' : 'warn'}">${isLive ? 'LIVE NOW' : (item.start || 'EXTRA')}</span>
-                  <span>${item.type} ×${item.weight}</span>
+                  <span class="pill ${live ? 'live' : 'soon'}">${live ? 'LIVE NOW' : (it.start || 'EXTRA')}</span>
+                  <span>${it.type} ×${it.weight}</span>
                 </div>
-                <div class="cls-title">${item.code}</div>
-                <div class="sub">${item.start ? `${item.start}–${item.end} • ` : ''}${item.room || 'Extra'}</div>
+                <div class="cls-name">${it.code}</div>
+                <div class="sub">${it.start ? `${it.start}–${it.end} • ` : ''}${it.room || 'Extra'}</div>
               </div>
-              <div class="pct">${sp}<small>${s ? `${s.p}/${s.t}` : '0/0'}</small></div>
+              <div class="stat-mini">${sp}<small>${s ? `${s.p}/${s.t}` : '0/0'}</small></div>
             </div>
             <div class="actions">
-              <button class="act p ${cur==='present'?'active':''}" onclick="setStatus('${item.id}',${item.weight},'present')">✓ Present</button>
-              <button class="act a ${cur==='absent'?'active':''}" onclick="setStatus('${item.id}',${item.weight},'absent')">✕ Absent</button>
-              <button class="act o ${cur==='off'?'active':''}" onclick="setStatus('${item.id}',${item.weight},'off')">/ Off</button>
+              <button class="act p ${cur==='present'?'on':''}" onclick="setLog('${tISO}','${it.id}',${it.weight},'present')">✓ Present</button>
+              <button class="act a ${cur==='absent'?'on':''}" onclick="setLog('${tISO}','${it.id}',${it.weight},'absent')">✕ Absent</button>
+              <button class="act o ${cur==='off'?'on':''}" onclick="setLog('${tISO}','${it.id}',${it.weight},'off')">/ Off</button>
             </div>
-          </div>`;
-      }).join('') : `<div class="card sub">No remaining classes for ${dayName} (${state.batch}).</div>`;
+          </article>`;
+      }).join('') : `<div class="glass card sub">No remaining classes for ${DAYS[now.getDay()]} (${db.batch}).</div>`;
 
-      pastList.innerHTML = past.length ? past.map(item => {
-        const cur = dayLogs[item.id]?.status || 'unmarked';
-        return `<div class="subj-item"><div><b>${item.code}</b> <span class="sub">${item.start || ''}</span></div><span class="badge">${cur}</span></div>`;
-      }).join('') : `<div class="sub" style="margin-top:6px">None yet.</div>`;
-
-      const codes = [...new Set((timetable.entries || []).map(e => e.code))];
-      subjectsList.innerHTML = `<div class="h1" style="margin-bottom:8px">Subjects</div>` + codes.map(code => {
-        const s = bySubj[code] || { p:0, t:0 };
-        const p = s.t ? `${((s.p/s.t)*100).toFixed(1)}%` : '—';
-        return `<div class="subj-item"><div><b>${code}</b><div class="sub">${s.p}/${s.t} weighted</div></div><b>${p}</b></div>`;
-      }).join('');
-
-      dayButtons.innerHTML = ['Monday','Tuesday','Wednesday','Thursday','Friday'].map(d =>
-        `<button class="btn-ghost ${d===selectedCalDay?'active':''}" style="${d===selectedCalDay?'background:#374299':''}" onclick="selectedCalDay='${d}';render()">${d.slice(0,3)}</button>`
-      ).join('');
-      const calEntries = entriesForDay(selectedCalDay);
-      calList.innerHTML = calEntries.map(e =>
-        `<div class="subj-item"><div><b>${e.code}</b> <span class="sub">${e.start}–${e.end} • ${e.room}</span></div><span class="badge">${e.batch}</span></div>`
-      ).join('');
-    }
-
-    batchSel.addEventListener('change', () => { state.batch = batchSel.value; saveState(); render(); });
-    btnExtra.addEventListener('click', () => extraDlg.showModal());
-    extraForm.addEventListener('submit', () => {
-      const code = exCode.value.trim().toUpperCase();
-      if (!code) return;
-      state.extras.push({
-        id: `EXTRA-${code}|${Date.now()}`,
-        date: todayKey(),
-        code,
-        type: exType.value,
-        room: 'Extra Class',
-        weight: Number(exWeight.value) || 1
-      });
-      exCode.value = '';
-      saveState();
-      render();
-    });
-    btnExport.addEventListener('click', () => { exportBox.textContent = JSON.stringify(state, null, 2); });
-    btnReset.addEventListener('click', () => {
-      if (confirm('Clear all attendance logs?')) { state.logs = {}; state.extras = []; saveState(); render(); }
-    });
-    document.querySelectorAll('.nav button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        for (const sec of document.querySelectorAll('section')) sec.classList.add('hidden');
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
-      });
-    });
-
-    init();
-  </script>
-</body>
-</html>
+      pastList.innerHTML = past.length ? past.map(it => {
+        const st = dayLogs[it.id]?.status || 'unmarked';
+        return `<div class="subj-row" style="display:flex;justify-content:space-between;align-items:center">
+          <div><b>${it.code}</b> <span class="sub">${it.start || ''}</span></div>
+          <span class="chip">${st}</span>
+        </div>`;
+      }).join('') : `<div class="sub">Nothing completed yet.</div>`
