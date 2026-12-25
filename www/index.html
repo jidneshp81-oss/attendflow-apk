@@ -1,189 +1,336 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>AttendFlow — Offline Attendance Tracker</title>
-<style>
-  :root {
-    --bg: #0b0f14; --card: #131a22; --text: #eef3f8; --muted: #93a3b5;
-    --accent: #4da3ff; --ok: #22c55e; --warn: #f59e0b; --bad: #ef4444; --border: #24303d;
-  }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
-  header { position: sticky; top: 0; background: rgba(11,15,20,.92); backdrop-filter: blur(8px); padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-  h1 { margin: 0; font-size: 18px; }
-  .sub { font-size: 12px; color: var(--muted); }
-  main { padding: 14px; max-width: 720px; margin: 0 auto; }
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: #1d2a38; color: var(--accent); font-weight: 600; }
-  .live { background: rgba(34,197,94,.18); color: #4ade80; }
-  .btns { display: flex; gap: 8px; margin-top: 10px; }
-  button { border: 0; border-radius: 10px; padding: 9px 12px; font-weight: 600; cursor: pointer; }
-  .p { background: var(--ok); color: #052e16; }
-  .a { background: var(--bad); color: #fff; }
-  .c { background: var(--warn); color: #271600; }
-  .ghost { background: #1d2a38; color: var(--text); }
-  nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px; gap: 6px; }
-  .bar { height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 8px; }
-  .bar > div { height: 100%; background: var(--accent); }
-  .hidden { display: none; }
-  input, select { background: #0d131a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>AttendFlow</title>
+  <style>
+    :root{
+      --bg:#060608; --card:#111318; --card2:#161922; --line:#232733;
+      --text:#f3f5f8; --muted:#9aa3b2; --accent:#5b6cff; --ok:#16c784;
+      --warn:#f5a623; --bad:#ef4444; --pill:#1d2230;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;background:var(--bg);color:var(--text);
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      padding:14px 14px 92px;
+    }
+    .top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .title-wrap{display:flex;align-items:center;gap:10px}
+    .logo{width:38px;height:38px;border-radius:12px;background:#24295c;display:grid;place-items:center;font-weight:700}
+    .h1{font-size:18px;font-weight:700;line-height:1.1}
+    .sub{font-size:12px;color:var(--muted)}
+    .badge{background:var(--pill);border:1px solid var(--line);padding:4px 9px;border-radius:999px;font-size:11px;color:#b8c2ff}
+    select,button{font:inherit;color:var(--text)}
+    select{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+    .hero{display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .kicker{font-size:11px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+    .big{font-size:34px;font-weight:800;color:var(--ok);line-height:1.05;margin:4px 0}
+    .ring{
+      width:68px;height:68px;border-radius:50%;
+      background:conic-gradient(var(--ok) var(--p,75%), #222736 0);
+      display:grid;place-items:center;flex:0 0 auto;
+    }
+    .ring::after{
+      content:attr(data-label);width:52px;height:52px;border-radius:50%;
+      background:var(--card);display:grid;place-items:center;font-size:12px;font-weight:700;
+    }
+    .row-hdr{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+    .btn-ghost{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600}
+    .cls{border-left:4px solid var(--accent);padding-left:12px}
+    .cls.warn{border-left-color:var(--warn)}
+    .cls.ok{border-left-color:#22c55e}
+    .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+    .pill{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--pill)}
+    .pill.warn{color:var(--warn);background:#33240c}
+    .pill.ok{color:var(--ok);background:#0d2c20}
+    .cls-title{font-size:17px;font-weight:700}
+    .pct{text-align:right;font-size:15px;font-weight:700;color:var(--ok)}
+    .pct small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+    .actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .act{border:1px solid var(--line);border-radius:12px;padding:10px 8px;font-weight:600;font-size:13px;background:#141918}
+    .act.p{color:#4ade80;border-color:#1b4332;background:#0e241b}
+    .act.a{color:#f87171;border-color:#4c1d24;background:#261216}
+    .act.o{color:#fbbf24;border-color:#4a3512;background:#251c0d}
+    .act.active{outline:2px solid var(--text)}
+    .subj-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+    .subj-item:last-child{border:0}
+    .nav{
+      position:fixed;left:12px;right:12px;bottom:12px;
+      background:#12151f;border:1px solid var(--line);border-radius:20px;
+      display:grid;grid-template-columns:repeat(4,1fr);padding:6px;
+    }
+    .nav button{background:none;border:0;border-radius:14px;padding:8px 4px;color:var(--muted);font-size:11px;font-weight:600}
+    .nav button.active{background:#232942;color:#fff}
+    .hidden{display:none}
+    dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(92vw,380px);padding:16px}
+    dialog::backdrop{background:#0009}
+    .field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;font-size:13px}
+    .field input,.field select{width:100%}
+  </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>AttendFlow</h1>
-    <div class="sub" id="clockLine">100% Offline • EE2K</div>
-  </div>
-  <select id="batchFilter" onchange="render()">
-    <option value="ALL">All / Batch A</option>
-    <option value="A">Batch A</option>
-    <option value="B">Batch B</option>
-    <option value="C">Batch C</option>
-  </select>
-</header>
-
-<main id="tab-today"></main>
-<main id="tab-subjects" class="hidden"></main>
-<main id="tab-data" class="hidden">
-  <div class="card">
-    <h3>Timetable & Backup</h3>
-    <p class="sub">Import <code>ee2k_timetable.json</code> or export your attendance logs locally.</p>
-    <div class="btns">
-      <button class="ghost" onclick="loadSample()">Load EE2K Timetable</button>
-      <button class="ghost" onclick="exportJson()">Export Backup JSON</button>
-      <button class="a" onclick="resetLogs()">Reset Logs</button>
+  <div class="top">
+    <div class="title-wrap">
+      <div class="logo">AF</div>
+      <div>
+        <div class="h1">Today <span class="badge" id="semBadge">EE2K</span></div>
+        <div class="sub" id="dateSub">Loading...</div>
+      </div>
     </div>
+    <select id="batchSel" aria-label="Batch">
+      <option value="A">Batch A</option>
+      <option value="B">Batch B</option>
+      <option value="C">Batch C</option>
+      <option value="ALL">All</option>
+    </select>
   </div>
-</main>
 
-<nav>
-  <button class="ghost" onclick="switchTab('today')">Today</button>
-  <button class="ghost" onclick="switchTab('subjects')">Subjects</button>
-  <button class="ghost" onclick="switchTab('data')">Data</button>
-</nav>
+  <section id="tab-today">
+    <div class="card hero">
+      <div>
+        <div class="kicker">Overall Attendance</div>
+        <div class="big" id="overallPct">0%</div>
+        <div class="sub" id="overallMeta">0/0 classes • Target 75%</div>
+      </div>
+      <div class="ring" id="overallRing" data-label="75%"></div>
+    </div>
 
-<script>
-const KEY = 'attendflow_v1';
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    <div class="row-hdr">
+      <div class="kicker" id="remHdr">Remaining Today (0)</div>
+      <button class="btn-ghost" id="btnExtra">+ Extra Class</button>
+    </div>
+    <div id="todayList"></div>
 
-function defaultState() {
-  return { target: 75, entries: [], logs: {} };
-}
-let state = JSON.parse(localStorage.getItem(KEY) || 'null') || defaultState();
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    <div class="card" id="pastCard">
+      <div class="sub" id="pastHdr">Completed / Past Today (0)</div>
+      <div id="pastList"></div>
+    </div>
+  </section>
 
-async function loadSample() {
-  try {
-    const res = await fetch('./ee2k_timetable.json');
-    const data = await res.json();
-    state.entries = data.entries || [];
-    state.target = data.defaultTargetPercent || 75;
-    save(); render();
-  } catch (e) { alert('Could not load ee2k_timetable.json'); }
-}
+  <section id="tab-subjects" class="hidden">
+    <div class="card" id="subjectsList"></div>
+  </section>
 
-function toMin(t) { const [h,m] = t.split(':').map(Number); return h*60+m; }
-function todayKey() { return new Date().toISOString().slice(0,10); }
+  <section id="tab-calendar" class="hidden">
+    <div class="card">
+      <div class="h1" style="margin-bottom:6px">Weekly Schedule</div>
+      <div class="sub" style="margin-bottom:12px">Tap a day to preview classes for your selected batch.</div>
+      <div id="dayButtons" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <div id="calList"></div>
+    </div>
+  </section>
 
-function mark(id, status, weight) {
-  const k = todayKey();
-  state.logs[k] = state.logs[k] || {};
-  state.logs[k][id] = { status, weight };
-  save(); render();
-}
+  <section id="tab-more" class="hidden">
+    <div class="card">
+      <div class="h1" style="margin-bottom:8px">Data & Backup</div>
+      <div class="sub" style="margin-bottom:12px">Stored 100% offline on this device.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-ghost" id="btnExport">Export JSON</button>
+        <button class="btn-ghost" id="btnReset" style="color:#f87171">Reset Logs</button>
+      </div>
+      <pre id="exportBox" class="sub" style="white-space:pre-wrap;margin-top:12px;max-height:220px;overflow:auto"></pre>
+    </div>
+  </section>
 
-function computeStats() {
-  const stats = {};
-  for (const e of state.entries) {
-    if (!stats[e.code]) stats[e.code] = { present: 0, total: 0 };
-  }
-  for (const dayLogs of Object.values(state.logs)) {
-    for (const [id, rec] of Object.entries(dayLogs)) {
-      const entry = state.entries.find(x => (x.day+'_'+x.start+'_'+x.code) === id);
-      if (!entry || rec.status === 'OFF') continue;
-      stats[entry.code] = stats[entry.code] || { present: 0, total: 0 };
-      const w = rec.weight || entry.weight || 1;
-      stats[entry.code].total += w;
-      if (rec.status === 'P') stats[entry.code].present += w;
+  <dialog id="extraDlg">
+    <form method="dialog" id="extraForm">
+      <div class="h1" style="margin-bottom:10px">Add Extra Class</div>
+      <div class="field"><label>Subject Code</label><input id="exCode" required placeholder="e.g. FEE" /></div>
+      <div class="field"><label>Type</label>
+        <select id="exType"><option>Lecture</option><option>Practical</option><option>Tutorial</option></select>
+      </div>
+      <div class="field"><label>Weight</label>
+        <select id="exWeight"><option value="1">1</option><option value="2">2</option></select>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn-ghost" onclick="extraDlg.close()">Cancel</button>
+        <button type="submit" class="btn-ghost" style="background:#374299;border-color:#5b6cff">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <nav class="nav">
+    <button class="active" data-tab="today">Today</button>
+    <button data-tab="subjects">Subjects</button>
+    <button data-tab="calendar">Calendar</button>
+    <button data-tab="more">More</button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = 'attendflow_v2_logs';
+    const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    let timetable = { defaultTargetPercent: 75, entries: [] };
+    let state = { batch: 'A', logs: {}, extras: [] };
+    let selectedCalDay = DAYS[new Date().getDay()];
+    if (selectedCalDay === 'Saturday' || selectedCalDay === 'Sunday') selectedCalDay = 'Monday';
+
+    const todayKey = () => new Date().toISOString().slice(0,10);
+
+    function loadState(){
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')); } catch {}
+      batchSel.value = state.batch || 'A';
     }
-  }
-  return stats;
-}
+    function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
-function switchTab(name) {
-  for (const t of ['today','subjects','data']) {
-    document.getElementById('tab-'+t).classList.toggle('hidden', t !== name);
-  }
-  render();
-}
+    async function init(){
+      loadState();
+      const now = new Date();
+      dateSub.textContent = `${DAYS[now.getDay()]}, ${now.toLocaleDateString('en-IN',{day:'numeric',month:'short'})} • ${now.toTimeString().slice(0,5)}`;
+      try {
+        const res = await fetch('./ee2k_timetable.json');
+        timetable = await res.json();
+        semBadge.textContent = 'EE2K Sem-II';
+      } catch {}
+      render();
+    }
 
-function render() {
-  const now = new Date();
-  const nowMin = now.getHours()*60 + now.getMinutes();
-  const dayName = DAYS[now.getDay()];
-  const batch = document.getElementById('batchFilter').value;
-  document.getElementById('clockLine').textContent = `${dayName} • ${now.toTimeString().slice(0,5)} • Target ${state.target}%`;
+    function entriesForDay(day){
+      const b = state.batch;
+      return (timetable.entries || []).filter(e => e.day === day && (b === 'ALL' || e.batch === 'ALL' || e.batch === b));
+    }
 
-  const todayEl = document.getElementById('tab-today');
-  const k = todayKey();
-  const dayLogs = state.logs[k] || {};
-  const list = state.entries.filter(e => e.day === dayName && (batch === 'ALL' || e.batch === 'ALL' || e.batch === batch));
+    function setStatus(id, weight, status){
+      const k = todayKey();
+      state.logs[k] = state.logs[k] || {};
+      if (state.logs[k][id]?.status === status) delete state.logs[k][id];
+      else state.logs[k][id] = { status, weight: Number(weight) || 1 };
+      saveState();
+      render();
+    }
 
-  const active = list.filter(e => {
-    const id = e.day+'_'+e.start+'_'+e.code;
-    return toMin(e.end) > nowMin && !dayLogs[id];
-  });
-  const doneCount = list.length - active.length;
+    function computeStats(){
+      let present = 0, total = 0;
+      const bySubj = {};
+      for (const dayLogs of Object.values(state.logs || {})){
+        for (const [key, rec] of Object.entries(dayLogs || {})){
+          if (!rec || rec.status === 'off') continue;
+          const code = key.split('|')[0];
+          const w = Number(rec.weight) || 1;
+          bySubj[code] = bySubj[code] || { p:0, t:0 };
+          bySubj[code].t += w;
+          total += w;
+          if (rec.status === 'present'){ present += w; bySubj[code].p += w; }
+        }
+      }
+      return { present, total, bySubj };
+    }
 
-  todayEl.innerHTML = `<div class="card"><div class="row"><strong>Remaining Today (${active.length})</strong><span class="badge">${doneCount} done/auto-hidden</span></div></div>`;
-  if (!active.length) {
-    todayEl.innerHTML += `<div class="card"><div class="sub">No remaining classes for ${dayName} (or all completed/auto-hidden).</div></div>`;
-  }
-  for (const e of active) {
-    const id = e.day+'_'+e.start+'_'+e.code;
-    const isLive = nowMin >= toMin(e.start) && nowMin < toMin(e.end);
-    todayEl.innerHTML += `
-      <div class="card">
-        <div class="row">
-          <div><strong>${e.code}</strong> <span class="sub">(${e.type} • ${e.room})</span></div>
-          <span class="badge ${isLive?'live':''}">${isLive?'LIVE NOW':e.start+'–'+e.end}</span>
-        </div>
-        <div class="btns">
-          <button class="p" onclick="mark('${id}','P',${e.weight||1})">Present</button>
-          <button class="a" onclick="mark('${id}','A',${e.weight||1})">Absent</button>
-          <button class="c" onclick="mark('${id}','OFF',${e.weight||1})">Cancelled</button>
-        </div>
-      </div>`;
-  }
+    function render(){
+      const target = timetable.defaultTargetPercent || 75;
+      const { present, total, bySubj } = computeStats();
+      const pct = total ? (present / total) * 100 : 100;
+      overallPct.textContent = total ? `${pct.toFixed(1)}%` : '—';
+      overallMeta.textContent = `${present}/${total} weighted classes • Target ${target}%`;
+      const deg = Math.round((Math.min(100, pct) / 100) * 360);
+      overallRing.style.setProperty('--p', `${deg}deg`);
+      overallRing.dataset.label = `${target}%`;
 
-  const stats = computeStats();
-  const subjEl = document.getElementById('tab-subjects');
-  subjEl.innerHTML = Object.entries(stats).map(([code, s]) => {
-    const pct = s.total ? Math.round((s.present/s.total)*100) : 100;
-    const canBunk = Math.max(0, Math.floor((s.present - (state.target/100)*s.total) / (state.target/100)));
-    return `<div class="card"><div class="row"><strong>${code}</strong><span>${pct}% (${s.present}/${s.total})</span></div><div class="bar"><div style="width:${pct}%"></div></div><div class="sub" style="margin-top:6px">Safe bunks: ${canBunk}</div></div>`;
-  }).join('') || '<div class="card"><div class="sub">Load timetable to see subjects.</div></div>';
-}
+      const now = new Date();
+      const dayName = DAYS[now.getDay()];
+      const nowMins = now.getHours() * 60 + now.getMinutes();
+      const toMins = t => { const [h,m] = t.split(':').map(Number); return h*60+m; };
 
-function exportJson() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'attendflow-backup.json';
-  a.click();
-}
+      const baseEntries = entriesForDay(dayName).map((e,i) => ({
+        id: `${e.code}|${e.start}|${i}`,
+        code: e.code, type: e.type, room: e.room, start: e.start, end: e.end, weight: e.weight || 1
+      }));
+      const extraEntries = (state.extras || []).filter(x => x.date === todayKey());
+      const allToday = [...baseEntries, ...extraEntries];
 
-function resetLogs() {
-  if (confirm('Clear all attendance logs?')) { state.logs = {}; save(); render(); }
-}
+      const k = todayKey();
+      const dayLogs = state.logs[k] || {};
+      const remaining = [], past = [];
+      for (const item of allToday){
+        const endMins = item.end ? toMins(item.end) : 2400;
+        const logged = !!dayLogs[item.id];
+        if (!logged && endMins >= nowMins) remaining.push(item);
+        else past.push(item);
+      }
 
-if (!state.entries.length) loadSample();
-render();
-setInterval(render, 30000);
-</script>
+      remHdr.textContent = `Remaining Today (${remaining.length})`;
+      pastHdr.textContent = `Completed / Past Today (${past.length})`;
+
+      todayList.innerHTML = remaining.length ? remaining.map(item => {
+        const s = bySubj[item.code];
+        const sp = s && s.t ? `${Math.round((s.p/s.t)*100)}%` : 'New';
+        const isLive = item.start && item.end && nowMins >= toMins(item.start) && nowMins <= toMins(item.end);
+        const cur = dayLogs[item.id]?.status || '';
+        return `
+          <div class="card cls ${isLive ? 'ok' : 'warn'}">
+            <div class="hero" style="align-items:flex-start">
+              <div>
+                <div class="meta">
+                  <span class="pill ${isLive ? 'ok' : 'warn'}">${isLive ? 'LIVE NOW' : (item.start || 'EXTRA')}</span>
+                  <span>${item.type} ×${item.weight}</span>
+                </div>
+                <div class="cls-title">${item.code}</div>
+                <div class="sub">${item.start ? `${item.start}–${item.end} • ` : ''}${item.room || 'Extra'}</div>
+              </div>
+              <div class="pct">${sp}<small>${s ? `${s.p}/${s.t}` : '0/0'}</small></div>
+            </div>
+            <div class="actions">
+              <button class="act p ${cur==='present'?'active':''}" onclick="setStatus('${item.id}',${item.weight},'present')">✓ Present</button>
+              <button class="act a ${cur==='absent'?'active':''}" onclick="setStatus('${item.id}',${item.weight},'absent')">✕ Absent</button>
+              <button class="act o ${cur==='off'?'active':''}" onclick="setStatus('${item.id}',${item.weight},'off')">/ Off</button>
+            </div>
+          </div>`;
+      }).join('') : `<div class="card sub">No remaining classes for ${dayName} (${state.batch}).</div>`;
+
+      pastList.innerHTML = past.length ? past.map(item => {
+        const cur = dayLogs[item.id]?.status || 'unmarked';
+        return `<div class="subj-item"><div><b>${item.code}</b> <span class="sub">${item.start || ''}</span></div><span class="badge">${cur}</span></div>`;
+      }).join('') : `<div class="sub" style="margin-top:6px">None yet.</div>`;
+
+      const codes = [...new Set((timetable.entries || []).map(e => e.code))];
+      subjectsList.innerHTML = `<div class="h1" style="margin-bottom:8px">Subjects</div>` + codes.map(code => {
+        const s = bySubj[code] || { p:0, t:0 };
+        const p = s.t ? `${((s.p/s.t)*100).toFixed(1)}%` : '—';
+        return `<div class="subj-item"><div><b>${code}</b><div class="sub">${s.p}/${s.t} weighted</div></div><b>${p}</b></div>`;
+      }).join('');
+
+      dayButtons.innerHTML = ['Monday','Tuesday','Wednesday','Thursday','Friday'].map(d =>
+        `<button class="btn-ghost ${d===selectedCalDay?'active':''}" style="${d===selectedCalDay?'background:#374299':''}" onclick="selectedCalDay='${d}';render()">${d.slice(0,3)}</button>`
+      ).join('');
+      const calEntries = entriesForDay(selectedCalDay);
+      calList.innerHTML = calEntries.map(e =>
+        `<div class="subj-item"><div><b>${e.code}</b> <span class="sub">${e.start}–${e.end} • ${e.room}</span></div><span class="badge">${e.batch}</span></div>`
+      ).join('');
+    }
+
+    batchSel.addEventListener('change', () => { state.batch = batchSel.value; saveState(); render(); });
+    btnExtra.addEventListener('click', () => extraDlg.showModal());
+    extraForm.addEventListener('submit', () => {
+      const code = exCode.value.trim().toUpperCase();
+      if (!code) return;
+      state.extras.push({
+        id: `EXTRA-${code}|${Date.now()}`,
+        date: todayKey(),
+        code,
+        type: exType.value,
+        room: 'Extra Class',
+        weight: Number(exWeight.value) || 1
+      });
+      exCode.value = '';
+      saveState();
+      render();
+    });
+    btnExport.addEventListener('click', () => { exportBox.textContent = JSON.stringify(state, null, 2); });
+    btnReset.addEventListener('click', () => {
+      if (confirm('Clear all attendance logs?')) { state.logs = {}; state.extras = []; saveState(); render(); }
+    });
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        for (const sec of document.querySelectorAll('section')) sec.classList.add('hidden');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove('hidden');
+      });
+    });
+
+    init();
+  </script>
 </body>
 </html>
